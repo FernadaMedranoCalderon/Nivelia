@@ -1,0 +1,9 @@
+node_modules
+dist
+.expo
+.turbo
+.env
+.env.local
+coverage
+*.log
+apps/api/prisma/dev.db

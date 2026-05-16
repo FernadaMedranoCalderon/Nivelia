@@ -1,0 +1,26 @@
+{
+  "name": "nivelia",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/api",
+    "apps/mobile",
+    "packages/shared"
+  ],
+  "scripts": {
+    "build": "npm run build -w @nivelia/shared && npm run build -w @nivelia/api && npm run typecheck -w @nivelia/mobile",
+    "test": "npm run test -w @nivelia/shared && npm run test -w @nivelia/api && npm run test -w @nivelia/mobile",
+    "lint": "npm run lint -w @nivelia/api && npm run lint -w @nivelia/mobile",
+    "dev:api": "npm run start:dev -w @nivelia/api",
+    "dev:mobile": "npm run start -w @nivelia/mobile"
+  },
+  "overrides": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
+  "devDependencies": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "typescript": "^5.8.3"
+  }
+}

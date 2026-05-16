@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nivelia-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nivelia
+      POSTGRES_PASSWORD: nivelia
+      POSTGRES_DB: nivelia
+    ports:
+      - "5432:5432"
+    volumes:
+      - nivelia-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nivelia -d nivelia"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: nivelia-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  minio:
+    image: minio/minio:latest
+    container_name: nivelia-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: nivelia
+      MINIO_ROOT_PASSWORD: nivelia123
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - nivelia-minio:/data
+
+volumes:
+  nivelia-postgres:
+  nivelia-minio:

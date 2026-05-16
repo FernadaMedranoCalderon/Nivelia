@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String               @id @default(uuid())
+  email            String               @unique
+  passwordHash     String
+  failedLoginCount Int                  @default(0)
+  lockedUntil      DateTime?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  routes           LearningRoute[]
+  progress         LessonProgress[]
+  authAttempts     AuthAttempt[]
+  assessmentAttempts AssessmentAttempt[]
+}
+
+model LearningRoute {
+  id                String          @id @default(uuid())
+  userId            String
+  name              String
+  objectives        String
+  instructions      String
+  status            RouteStatus     @default(DRAFT)
+  totalEstimatedMin Int             @default(0)
+  hasSources        Boolean         @default(false)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sources           LearningSource[]
+  lessons           Lesson[]
+  aiLogs            AiGenerationLog[]
+
+  @@index([userId, createdAt])
+}
+
+model LearningSource {
+  id               String                  @id @default(uuid())
+  routeId          String
+  type             SourceType
+  originalName     String?
+  url              String?
+  mimeType         String?
+  sizeBytes        Int?
+  validationStatus SourceValidationStatus  @default(VALID)
+  extractionStatus ExtractionStatus        @default(EXTRACTED)
+  extractedSummary String?
+  createdAt        DateTime                @default(now())
+  route            LearningRoute           @relation(fields: [routeId], references: [id], onDelete: Cascade)
+
+  @@index([routeId])
+}
+
+model Lesson {
+  id            String             @id @default(uuid())
+  routeId       String
+  title         String
+  objective     String
+  content       String
+  estimatedMin  Int
+  order         Int
+  activity      String
+  question      String
+  expectedAnswer String
+  conceptTag    String
+  createdAt     DateTime           @default(now())
+  route          LearningRoute      @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  progress       LessonProgress[]
+  assessments    Assessment[]
+
+  @@unique([routeId, order])
+}
+
+model LessonProgress {
+  id          String    @id @default(uuid())
+  userId      String
+  lessonId    String
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson      Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+}
+
+model Assessment {
+  id             String              @id @default(uuid())
+  lessonId       String
+  question       String
+  expectedAnswer String
+  type           AssessmentType      @default(SHORT_ANSWER)
+  createdAt      DateTime            @default(now())
+  lesson         Lesson              @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  attempts       AssessmentAttempt[]
+}
+
+model AssessmentAttempt {
+  id             String            @id @default(uuid())
+  assessmentId   String
+  userId         String
+  answer         String
+  isCorrect      Boolean
+  feedback       String
+  responseTimeMs Int?
+  antiAiSignals  Json?
+  createdAt      DateTime          @default(now())
+  assessment     Assessment        @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuthAttempt {
+  id        String   @id @default(uuid())
+  userId    String?
+  emailHash String
+  success   Boolean
+  ip        String?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model AiGenerationLog {
+  id             String      @id @default(uuid())
+  routeId        String
+  provider       String
+  status         AiLogStatus
+  promptMetadata Json
+  error          String?
+  createdAt      DateTime    @default(now())
+  route          LearningRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
+}
+
+enum RouteStatus {
+  DRAFT
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum SourceType {
+  FILE
+  WEB_URL
+  YOUTUBE
+  TIKTOK
+}
+
+enum SourceValidationStatus {
+  VALID
+  INVALID
+  REJECTED_SECURITY
+}
+
+enum ExtractionStatus {
+  PENDING
+  EXTRACTED
+  FAILED
+}
+
+enum AssessmentType {
+  SHORT_ANSWER
+  TRUE_FALSE
+}
+
+enum AiLogStatus {
+  SUCCESS
+  FAILED
+}
