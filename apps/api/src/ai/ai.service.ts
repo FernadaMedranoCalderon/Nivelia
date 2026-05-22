@@ -11,13 +11,33 @@ export class AiService {
 
   constructor(config: ConfigService) {
     const providerName = config.get<string>('AI_PROVIDER') ?? 'mock';
-    const apiKey = config.get<string>('AI_API_KEY');
-    if (providerName !== 'mock' && apiKey) {
+
+    if (providerName === 'openrouter') {
+      const apiKey = config.get<string>('OPENROUTER_API_KEY');
+      if (!apiKey) {
+        this.provider = new MockAiProvider();
+        return;
+      }
       this.provider = new OpenAiCompatibleProvider(
         apiKey,
-        config.get<string>('AI_BASE_URL') ?? 'https://api.openai.com/v1',
-        config.get<string>('AI_MODEL') ?? 'gpt-4o-mini'
+        config.get<string>('OPENROUTER_BASE_URL') ?? 'https://openrouter.ai/api/v1',
+        config.get<string>('OPENROUTER_MODEL') ?? 'openrouter/free',
+        {
+          'HTTP-Referer': config.get<string>('OPENROUTER_HTTP_REFERER') ?? '',
+          'X-OpenRouter-Title': config.get<string>('OPENROUTER_TITLE') ?? 'Nivelia'
+        }
       );
+    } else if (providerName !== 'mock') {
+      const apiKey = config.get<string>('AI_API_KEY');
+      if (apiKey) {
+        this.provider = new OpenAiCompatibleProvider(
+          apiKey,
+          config.get<string>('AI_BASE_URL') ?? 'https://api.openai.com/v1',
+          config.get<string>('AI_MODEL') ?? 'gpt-4o-mini'
+        );
+      } else {
+        this.provider = new MockAiProvider();
+      }
     } else {
       this.provider = new MockAiProvider();
     }

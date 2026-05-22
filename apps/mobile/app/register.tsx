@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
-import { KeyboardAvoidingView, Platform, Text, TextInput } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import type { RegisterInput } from '@nivelia/shared';
 import { apiErrorMessage } from '../src/api/client';
 import { Button } from '../src/components/Button';
@@ -26,22 +26,36 @@ export default function RegisterScreen() {
   });
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.screen}>
-      <Text style={styles.title}>Crear cuenta</Text>
-      <Controller control={control} name="email" render={({ field, fieldState }) => (
-        <>
-          <TextInput autoCapitalize="none" keyboardType="email-address" placeholder="correo@dominio.com" style={styles.input} value={field.value} onBlur={field.onBlur} onChangeText={field.onChange} />
-          {fieldState.error ? <Text style={styles.error}>{fieldState.error.message}</Text> : null}
-        </>
-      )} />
-      <Controller control={control} name="password" render={({ field, fieldState }) => (
-        <>
-          <TextInput placeholder="Mínimo 8, mayúscula, número y símbolo" secureTextEntry style={styles.input} value={field.value} onBlur={field.onBlur} onChangeText={field.onChange} />
-          {fieldState.error ? <Text style={styles.error}>{fieldState.error.message}</Text> : null}
-        </>
-      )} />
-      <Button title="Registrar" loading={formState.isSubmitting} onPress={onSubmit} />
-      <Button title="Ya tengo cuenta" secondary onPress={() => router.replace('/login')} />
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.page}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.authContent}>
+        <View style={styles.authHeader}>
+          <Text style={styles.kicker}>Empieza en minutos</Text>
+          <Text style={styles.title}>Crea tu cuenta</Text>
+          <Text style={styles.muted}>Guarda tus rutas, lecciones y progreso en un solo lugar.</Text>
+        </View>
+
+        <View style={styles.formGroup}>
+          <Controller control={control} name="email" render={({ field, fieldState }) => (
+            <View style={styles.field}>
+              <Text style={styles.label}>Correo electrónico</Text>
+              <TextInput autoCapitalize="none" autoCorrect={false} keyboardType="email-address" placeholder="correo@dominio.com" accessibilityLabel="Correo electrónico" style={styles.input} value={field.value} onBlur={field.onBlur} onChangeText={field.onChange} />
+              {fieldState.error ? <Text style={styles.error} accessibilityRole="alert">{fieldState.error.message}</Text> : null}
+            </View>
+          )} />
+          <Controller control={control} name="password" render={({ field, fieldState }) => (
+            <View style={styles.field}>
+              <Text style={styles.label}>Contraseña</Text>
+              <TextInput placeholder="Mínimo 8 caracteres" secureTextEntry accessibilityLabel="Contraseña" style={styles.input} value={field.value} onBlur={field.onBlur} onChangeText={field.onChange} />
+              <Text style={styles.helper}>Usa mayúscula, número y símbolo.</Text>
+              {fieldState.error ? <Text style={styles.error} accessibilityRole="alert">{fieldState.error.message}</Text> : null}
+            </View>
+          )} />
+        </View>
+
+        <Button title="Crear cuenta" loading={formState.isSubmitting} onPress={onSubmit} />
+        <Button title="Ya tengo cuenta" secondary onPress={() => router.replace('/login')} />
+        <Text style={styles.centerMuted}>Volver a <Link href="/" style={styles.link}>Nivelia</Link></Text>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }

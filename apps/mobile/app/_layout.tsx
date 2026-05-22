@@ -23,7 +23,7 @@ export default function RootLayout() {
   return (
     <>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerTitle: 'Nivelia', headerBackTitle: 'Atrás' }} />
+      <Stack screenOptions={{ headerShown: false }} />
     </>
   );
 }
